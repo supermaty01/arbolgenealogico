@@ -123,6 +123,14 @@ w('</section>')
 
 # ---------------- 4. familia de Manuel Salvador
 kids = sorted([p for p in D['people'] if p.get('child')], key=lambda p: p['year'])
+def given(pid): return P[pid]['name'].rsplit(' ', 2)[0]
+def sub_kids(k):   # una línea por cada descendiente que tiene hijos
+    r = []
+    for x in k.get('children', []):
+        c = P[x].get('children', [])
+        if c: r.append(f"{'Hijos' if len(c) > 1 else 'Hijo' if P[c[0]].get('sex') == 'M' else 'Hija'} de {given(x)}: " + ', '.join(map(given, c)))
+        r += sub_kids(P[x])
+    return r
 def nm(pid): return e(P[pid]['name']) if pid and pid in P else '—'
 T = P[TERESA]; TF, TM = T.get('father'), T.get('mother')
 w('<!--SP:4-->')
@@ -135,6 +143,8 @@ for k in kids:
     extra = []
     if k.get('spouseName'): extra.append(('Casado' if k.get('sex') == 'M' else 'Casada') + ' con ' + k['spouseName'])
     if k.get('note'): extra.append(k['note'])
+    if k.get('children'): extra.append(f"{len(k['children'])} hijos: " + ', '.join(given(x) for x in k['children']))
+    extra += sub_kids(k)
     w(f'''<div class="kc"><b>{e(k['name'])}{f' <i>(«{e(k["nick"])}»)</i>' if k.get('nick') else ''}</b><span>{'Nacido' if k.get('sex') == 'M' else 'Nacida'} el {e(k['born'])}</span>{''.join(f'<span>{e(x)}</span>' for x in extra)}</div>''')
 w('</div>')
 sibs = [p for p in D['people'] if p.get('sibling')]

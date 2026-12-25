@@ -254,7 +254,19 @@
       "nombre": "Horacio Álvarez Ruiz",
       "apodo": "Pate Palo",
       "nacimiento": "1920-07-15",
-      "conyuge": "Miryam Velásquez"
+      "conyuge": "Miryam Velásquez",
+      "apellidos_hijos": "Álvarez Velásquez",
+      "hijos": [
+        { "nombre": "Rodrigo", "sexo": "M", "orden": 1 },
+        { "nombre": "Fernando", "sexo": "M", "orden": 3 },
+        { "nombre": "Jaime", "sexo": "M", "orden": 2 },
+        { "nombre": "Lorenzo", "sexo": "M", "orden": 4 },
+        { "nombre": "Aura Inés", "sexo": "F", "orden": 7 },
+        { "nombre": "Luz Marina", "sexo": "F", "orden": 5 },
+        { "nombre": "Evelio", "sexo": "M", "orden": 6 },
+        { "nombre": "Álvaro", "sexo": "M", "orden": 8 },
+        { "nombre": "José Humberto", "sexo": "M", "orden": 9 }
+      ]
     },
     {
       "nombre": "Otilia Álvarez Ruiz",
@@ -264,47 +276,149 @@
     {
       "nombre": "Edelmira Álvarez Ruiz",
       "nacimiento": "1923-04-06",
-      "conyuge": "Alejandro Vélez"
+      "conyuge": "Alejandro Vélez",
+      "apellidos_hijos": "Vélez Álvarez",
+      "hijos": [
+        { "nombre": "Alejandro", "sexo": "M", "orden": 1 },
+        { "nombre": "Jorge", "sexo": "M", "orden": 5 },
+        { "nombre": "María Bárbara", "sexo": "F" },
+        { "nombre": "Consuelo", "sexo": "F", "orden": 2 },
+        { "nombre": "Ofelia", "sexo": "F", "orden": 3 },
+        { "nombre": "Ernesto", "sexo": "M", "orden": 4, "escrito": "Hernesto" },
+        { "nombre": "Rosalva", "sexo": "F" },
+        { "nombre": "Eduardo", "sexo": "M", "nota": "En la lista manuscrita su nombre lleva un signo de interrogación" },
+        { "nombre": "Marcos", "sexo": "M", "nota": "En la lista manuscrita su nombre lleva un signo de interrogación" },
+        { "nombre": "Nicolás", "sexo": "M" },
+        { "nombre": "Alfonso", "sexo": "M" }
+      ]
     },
     {
       "nombre": "Alicia Álvarez Ruiz",
       "nacimiento": "1924-07-06",
-      "conyuge": "Horacio Álvarez («Galleta»)"
+      "conyuge": "Horacio Álvarez («Galleta»)",
+      "apellidos_hijos": "Álvarez Álvarez",
+      "hijos": [
+        { "nombre": "Javier", "sexo": "M" },
+        { "nombre": "Hernando", "sexo": "M" },
+        { "nombre": "José Humberto", "sexo": "M" },
+        { "nombre": "Manuel Alberto", "sexo": "M" },
+        { "nombre": "Luis Eduardo", "sexo": "M" },
+        { "nombre": "Juan Diego", "sexo": "M" },
+        { "nombre": "María Eugenia", "sexo": "F" },
+        { "nombre": "Alicia María", "sexo": "F" }
+      ]
     },
     {
       "nombre": "Concha Álvarez Ruiz",
       "nacimiento": "1925-11-22",
-      "conyuge": "Eduardo Ruiz"
+      "conyuge": "Eduardo Ruiz",
+      "nota": "No tuvo hijos"
     },
     {
       "nombre": "Judith Álvarez Ruiz",
       "nacimiento": "1928-09-05",
-      "conyuge": "Ricardo Vélez"
+      "conyuge": "Ricardo Vélez",
+      "apellidos_hijos": "Vélez Álvarez",
+      "hijos": [
+        { "nombre": "Germán", "sexo": "M" },
+        { "nombre": "Gonzalo", "sexo": "M" },
+        { "nombre": "Iván", "sexo": "M" },
+        { "nombre": "Rodolfo", "sexo": "M" },
+        { "nombre": "Octavio", "sexo": "M" },
+        { "nombre": "Ricardo", "sexo": "M" },
+        { "nombre": "Juan Carlos", "sexo": "M" },
+        { "nombre": "Óscar", "sexo": "M" },
+        { "nombre": "Oliva", "sexo": "F" },
+        { "nombre": "Genoveva", "sexo": "F" },
+        { "nombre": "Manuel", "sexo": "M" },
+        { "nombre": "Rocío", "sexo": "F" }
+      ]
     },
     {
       "nombre": "Bernardo Álvarez Ruiz",
       "nacimiento": "1930-01-18",
-      "conyuge": "Teresita Restrepo Álvarez"
+      "conyuge": "Teresita Restrepo Álvarez",
+      "apellidos_hijos": "Álvarez Restrepo",
+      "hijos": [
+        { "nombre": "Isabel", "sexo": "F" },
+        { "nombre": "Manuel", "sexo": "M" },
+        { "nombre": "Márgara", "sexo": "F" },
+        {
+          "nombre": "Carlos Alberto",
+          "sexo": "M",
+          "apellidos_hijos": "Álvarez Lebrum",
+          "hijos": [
+            { "nombre": "Mateo", "sexo": "M" },
+            {
+              "nombre": "Santiago",
+              "sexo": "M",
+              "apellidos_hijos": "Álvarez Tabares",
+              "hijos": [
+                { "nombre": "Martín", "sexo": "M" }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "nombre": "Marta Álvarez Ruiz",
       "nacimiento": "1934-04-19",
-      "conyuge": "Gerardo Álvarez"
+      "conyuge": "Gerardo Álvarez",
+      "apellidos_hijos": "Álvarez Álvarez",
+      "hijos": [
+        { "nombre": "Alba", "sexo": "F" },
+        { "nombre": "Otilia", "sexo": "F" },
+        { "nombre": "Concha", "sexo": "F" },
+        { "nombre": "Silvia", "sexo": "F" },
+        { "nombre": "Nicolás", "sexo": "M" },
+        { "nombre": "Cipriano", "sexo": "M" },
+        { "nombre": "Mauricio", "sexo": "M" },
+        { "nombre": "Juan", "sexo": "M" }
+      ]
     },
     {
       "nombre": "Hernán Álvarez Ruiz",
       "nacimiento": "1935-12-03",
-      "conyuge": "Esther Velásquez"
+      "conyuge": "Esther Velásquez",
+      "apellidos_hijos": "Álvarez Velásquez",
+      "hijos": [
+        { "nombre": "Guillermo", "sexo": "M", "apodo": "Tarcicio" },
+        { "nombre": "César Augusto", "sexo": "M" },
+        { "nombre": "Luz Estella", "sexo": "F" },
+        { "nombre": "María Victoria", "sexo": "F" },
+        { "nombre": "Piedad Elena", "sexo": "F" },
+        { "nombre": "Jorge Iván", "sexo": "M" },
+        { "nombre": "Hernán Alonso", "sexo": "M" },
+        { "nombre": "Carlos Eduardo", "sexo": "M" },
+        { "nombre": "Dina Ester", "sexo": "F" },
+        { "nombre": "Claudia Cecilia", "sexo": "F" },
+        { "nombre": "Paula", "sexo": "F" }
+      ]
     },
     {
       "nombre": "Sabina Álvarez Ruiz",
       "nacimiento": "1941-09-28",
-      "conyuge": "Eusebio Betancur"
+      "conyuge": "Eusebio Betancur",
+      "apellidos_hijos": "Betancur Álvarez",
+      "hijos": [
+        { "nombre": "Guillermo León", "sexo": "M" },
+        { "nombre": "Adriana", "sexo": "F" },
+        { "nombre": "Ángela Beatriz", "sexo": "F" },
+        { "nombre": "Mónica", "sexo": "F" }
+      ]
     },
     {
       "nombre": "Rocío Álvarez Ruiz",
       "nacimiento": "1944-03-26",
-      "conyuge": "Darío Álvarez"
+      "conyuge": "Darío Álvarez",
+      "apellidos_hijos": "Álvarez Álvarez",
+      "hijos": [
+        { "nombre": "Diana Iedad", "sexo": "F", "nota": "En la lista manuscrita se lee «Iedad»; quizá es Piedad" },
+        { "nombre": "Edna Patricia", "sexo": "F" },
+        { "nombre": "Eduard Medio", "sexo": "M", "nota": "El segundo nombre no se lee con seguridad en la lista manuscrita: «Medio» o «Nedio»" },
+        { "nombre": "Liced Verónica", "sexo": "F" }
+      ]
     }
   ],
   "hermanos_raiz": [
