@@ -204,6 +204,7 @@ blockquote.testi cite { font-size: 13px; color: var(--muted); font-style: normal
 .kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
 .kid { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; }
 .kid b { font: 600 19px/1.2 var(--serif); display: block; }
+.kid .kk { font: inherit; font-weight: 600; display: inline; }
 .kid span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 
 /* lista de personas */

@@ -8,6 +8,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 import fitz
 from PIL import Image
 from tree import SEGS
+import nietos
 
 data_path, hist_path, pdf_path, media_dir, docs = sys.argv[1:6]
 T_PDF, T_CFG = (sys.argv[6], json.load(open(sys.argv[7], encoding='utf-8'))) if len(sys.argv) > 7 else (None, None)
@@ -187,9 +188,12 @@ for src, dst in FOTOS.items():
         im = im.crop((0, 0, int(im.width * 0.90), im.height))
     im.thumbnail((1400, 1400)); im.save(f'{docs}/img/{dst}', 'JPEG', quality=86, optimize=True)
 
+# ---------- descendientes de los hijos: nietos, bisnietos…
+print('descendientes', len(nietos.agregar(P, H)))
+
 # ---------- salida compacta
 KEEP = ['id', 'name', 'year', 'place', 'raw', 'unknown', 'conq', 'father', 'mother', 'spouses', 'trees', 'children',
-        'gen', 'genM', 'genT', 'both', 'sex', 'line', 'variants', 'bio', 'extra', 'born', 'nick', 'spouseName', 'note', 'sibling', 'child']
+        'gen', 'genM', 'genT', 'both', 'sex', 'line', 'variants', 'bio', 'extra', 'born', 'nick', 'spouseName', 'note', 'sibling', 'child', 'desc']
 people = []
 for p in P.values():
     q = {k: p[k] for k in KEEP if k in p and p[k] is not None and p[k] is not False and p[k] != [] and p[k] != ''}

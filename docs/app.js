@@ -21,6 +21,9 @@ function relWord(g, f, m) {
   return g === 1 ? o('Padre', 'Madre') : g === 2 ? o('Abuelo', 'Abuela') : g === 3 ? o('Bisabuelo', 'Bisabuela')
     : g === 4 ? o('Tatarabuelo', 'Tatarabuela') : ordFem(ORD[g - 1] || `${g - 1}.º`, f).replace(/^./, c => c.toUpperCase()) + ' ' + o('abuelo', 'abuela');
 }
+// descendientes de los hijos: gen -1 = nietos, -2 = bisnietos, -3 = tataranietos…
+const descWord = (g, end) => (['niet', 'bisniet', 'tataraniet'][-g - 1] || `descendiente (${1 - g}.ª generación)`) + (g >= -3 ? end : '');
+const descTitle = g => (g >= -3 ? 'Los ' + descWord(g, 'os') : `Descendientes, ${1 - g}.ª generación`);
 function rel(p) {
   const f = p.sex === 'F', m = p.sex === 'M';
   if (p.id === ROOT) return 'Los once hijos de Manuel Salvador Álvarez Ruiz y María Teresa Ruiz Maya';
@@ -28,6 +31,7 @@ function rel(p) {
   if (p.id === TERESA) return 'Madre · esposa de Manuel Salvador Álvarez Ruiz';
   if (p.sibling) return (f ? 'Hermana' : 'Hermano') + ' de Manuel Salvador';
   if (p.child) return (f ? 'Hija' : 'Hijo') + ' de Manuel Salvador y María Teresa';
+  if (p.desc) return descWord(p.gen, f ? 'a' : m ? 'o' : 'o/a').replace(/^./, c => c.toUpperCase()) + ' de Manuel Salvador y María Teresa · ' + (f ? 'hija' : m ? 'hijo' : 'hijo/a') + ' de ' + givenName(p.father || p.mother);
   const parts = [];
   if (p.genM != null) parts.push(relWord(p.genM, f, m) + ' de Manuel Salvador');
   if (p.genT != null) parts.push((parts.length ? relWord(p.genT, f, m).toLowerCase() : relWord(p.genT, f, m)) + ' de María Teresa');
@@ -46,7 +50,7 @@ fetch('data/familia.json').then(r => r.json()).then(init).catch(err => {
 function init(data) {
   D = data; H = data.historia; ROOT = data.root; MANUEL = data.manuel; TERESA = data.teresa; LINES = data.lines;
   data.trees.forEach(t => { TREE[t.n] = t; });
-  data.people.forEach(p => { P[p.id] = p; p._n = norm([p.name, ...(p.variants || [])].join(' | ')); });
+  data.people.forEach(p => { P[p.id] = p; p._n = norm([p.name, p.nick || '', ...(p.variants || [])].join(' | ')); });
   buildChart();
   buildLegend();
   setupSearch();
@@ -219,6 +223,13 @@ function buildChart() {
   $('#zfit').onclick = () => fit(true);
   addEventListener('resize', () => {});
 }
+// nombre sin los dos apellidos (los hijos y sus descendientes)
+const givenName = id => P[id].name.split(' ').slice(0, -2).join(' ');
+// en la tarjeta de cada hijo, una línea por cada descendiente que tiene hijos
+const subKids = k => (k.children || []).map(x => {
+  const c = P[x].children || [];
+  return (c.length ? `<span><b class="kk">${c.length > 1 ? 'Hijos' : P[c[0]].sex === 'F' ? 'Hija' : 'Hijo'} de ${esc(givenName(x))}:</b> ${c.map(y => esc(givenName(y))).join(', ')}</span>` : '') + subKids(P[x]);
+}).join('');
 const short = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 function applyLayout(animate) {
@@ -341,7 +352,7 @@ function personLink(id, extra = '') {
 function openPanel(id, updateHash = true) {
   const p = P[id]; if (!p) return;
   const panel = $('#panel'), body = $('#panelBody');
-  const lineName = p.line >= 0 ? 'Línea ' + LINES[p.line] : p.id === ROOT || p.child ? 'Los hijos' : p.line === -3 ? 'Línea directa de María Teresa' : 'Línea directa de Manuel Salvador';
+  const lineName = p.line >= 0 ? 'Línea ' + LINES[p.line] : p.id === ROOT || p.child ? 'Los hijos' : p.desc ? descTitle(p.gen) : p.line === -3 ? 'Línea directa de María Teresa' : 'Línea directa de Manuel Salvador';
   let html = `<span class="p-line"><i class="dot" style="background:${color(p)}"></i>${esc(lineName)}${p.gen > 0 ? ' · Generación ' + p.gen : ''}</span>
     <h2 class="p-name">${esc(p.name)}</h2><p class="p-rel">${esc(rel(p))}</p><div class="p-facts">`;
   if (p.both) html += `<span class="chip both" title="Aparece en la ascendencia de los dos">Antepasado de ambos</span>`;
@@ -365,13 +376,14 @@ function openPanel(id, updateHash = true) {
     html += `<p><a class="more" href="#/historia/gen-${s.n}">Leer la historia completa →</a></p></div>`;
   }
   const par = [p.father, p.mother].filter(Boolean);
-  if (par.length) html += `<div class="p-sec"><h4>Padres</h4>${par.map(x => personLink(x)).join('')}</div>`;
+  const otherPar = p.desc && P[par[0]].spouseName;
+  if (par.length) html += `<div class="p-sec"><h4>Padres</h4>${par.map(x => personLink(x)).join('')}${otherPar ? `<div class="plain">${esc(otherPar)}</div>` : ''}</div>`;
   const sp = (p.spouses || []).filter(x => P[x]);
   if (sp.length || p.spouseName) html += `<div class="p-sec"><h4>${sp.length > 1 ? 'Cónyuges' : 'Cónyuge'}</h4>${sp.map(x => personLink(x)).join('')}${p.spouseName ? `<div class="plain">${esc(p.spouseName)}</div>` : ''}</div>`;
   const kids = (p.children || []).filter(x => P[x]);
   if (kids.length) {
     const sorted = kids.slice().sort((a, b) => (P[a].year || '9999').localeCompare(P[b].year || '9999'));
-    html += `<div class="p-sec"><h4>${p.id === ROOT ? 'Los hijos' : p.id === MANUEL || p.id === TERESA ? 'Hijos' : 'Hijos en este árbol'}</h4>${sorted.map(x => personLink(x, P[x].born ? 'Nació el ' + P[x].born : '')).join('')}</div>`;
+    html += `<div class="p-sec"><h4>${p.id === ROOT ? 'Los hijos' : p.id === MANUEL || p.id === TERESA || p.child || p.desc ? 'Hijos' : 'Hijos en este árbol'}</h4>${sorted.map(x => personLink(x, P[x].born ? 'Nació el ' + P[x].born : '')).join('')}</div>`;
   }
   const sibs = new Set();
   if (id !== ROOT) for (const k of ['father', 'mother']) if (p[k] && P[p[k]]) (P[p[k]].children || []).forEach(c => c !== id && sibs.add(c));
@@ -439,7 +451,7 @@ function renderHistoria() {
     if (g.hijos2) h += `<details><summary>${esc(g.hijos2_titulo)}</summary><ol>${g.hijos2.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
     if (g.n === 10) {
       h += `<p style="margin-top:14px">${esc(g.hijos_titulo)}</p><div class="kids">${D.people.filter(p => p.child).map(k =>
-        `<button class="kid" data-go="${k.id}" style="text-align:left"><b>${esc(k.name)}${k.nick ? ` <small>(«${esc(k.nick)}»)</small>` : ''}</b><span>Nació el ${esc(k.born)}</span>${k.spouseName ? `<span>Casado/a con ${esc(k.spouseName)}</span>` : ''}${k.note ? `<span>${esc(k.note)}</span>` : ''}</button>`).join('')}</div>
+        `<button class="kid" data-go="${k.id}" style="text-align:left"><b>${esc(k.name)}${k.nick ? ` <small>(«${esc(k.nick)}»)</small>` : ''}</b><span>Nació el ${esc(k.born)}</span>${k.spouseName ? `<span>Casado/a con ${esc(k.spouseName)}</span>` : ''}${k.note ? `<span>${esc(k.note)}</span>` : ''}${k.children ? `<span><b class="kk">${k.children.length} hijos:</b> ${k.children.map(x => esc(givenName(x))).join(', ')}</span>` : ''}${subKids(k)}</button>`).join('')}</div>
         <figure class="ph" style="max-width:560px"><img src="img/familia-final.jpg" alt="${esc(H.fotos['familia-final.jpg'])}" data-photo="familia-final.jpg" loading="lazy"><figcaption>${esc(H.fotos['familia-final.jpg'])}</figcaption></figure>`;
     }
     if (pid) h += `<div class="foot"><button class="btn-ghost" data-person="${pid}">Ver en el árbol</button></div>`;
@@ -455,17 +467,52 @@ function renderHistoria() {
   };
 }
 
+/* ---------------- apellidos ---------------- */
+// Los cuadros traen el nombre completo en un solo texto; para ordenar por apellido hay que separar los nombres de pila.
+// Segundos nombres que aparecen en los datos (los patronímicos dudosos, como Alonso o Bernardo, cuentan como apellido):
+const GIVEN2 = new Set(('agueda alberto alonsa ambrosia ambrosio angel antonia antonio atanarico ataulfo augusto barbara bautista candelaria carlos '
+  + 'catalina cecilia cipriana diego domingo eduardo esteban estefania eugenia eugenio florencia francisca francisco gabriela gertrudis gonzalo gregoria '
+  + 'humberto ignacia ignacio ines isabel isidoro javier jeronima jeronimo jesus jose josefa juan lorenzo lucia luis luisa magdalena manuel manuela '
+  + 'marcelina maria martin mercedes miguel pablo pascual regino remigio rosa sacramento salvador santiago severo teresa teudo tiburcio ventura vicente victoria').split(' '));
+const PARTICLE = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+const TITLE = new Set(['capitan', 'dona', 'don', 'dama', 'senora']);
+// si lo que sigue al nombre es un número de rey, un título o un apodo, no hay apellido
+const NOSUR = new Set('i ii iii iv v vi vii ix el rey reina conde condesa princesa senor ricohombre diacono magnate ibn bint (aurea allah o desconocido/a'.split(' '));
+function splitName(p) {
+  const w = p.name.split(' '), n = w.map(norm);
+  let i;
+  if (p.child || p.desc || p.sibling) i = w.length - 2;
+  else {
+    i = n[0] === 'de' ? 0 : n[0] === 'y' || TITLE.has(n[0]) && n[0] !== 'dama' ? 2 : 1;
+    for (;;) {
+      const rest = n.slice(i).join(' ');
+      const m = /^(de la luz|del carmen|de dios)( |$)/.exec(rest);
+      if (m) i += m[1].split(' ').length;
+      else if (GIVEN2.has(n[i]) || /^[a-z]$/.test(n[i] || '') && !NOSUR.has(n[i])) i++;
+      else break;
+    }
+  }
+  const key = n.slice(i).filter(x => !PARTICLE.has(x)).join(' ');
+  if (p.id === ROOT || !key || NOSUR.has(n[i])) return { given: p.name, sur: '', key: '' };
+  return { given: w.slice(n[0] === 'y' ? 1 : 0, i).join(' '), sur: w.slice(i).join(' '), key };
+}
+const byName = (a, b) => a.name.localeCompare(b.name, 'es');
+function bySurname(a, b) {
+  const x = a._s, y = b._s;
+  return !x.key - !y.key || x.key.localeCompare(y.key, 'es') || x.given.localeCompare(y.given, 'es');
+}
+
 /* ---------------- Personas ---------------- */
 function renderPersonas() {
   const el = $('#view-personas');
   el.innerHTML = `<div class="wrap">
     <span class="kicker">Índice</span><h1 class="display" style="font-size:44px">Todas las personas</h1>
-    <p class="lede" style="font-size:18px">Los hijos de Manuel Salvador y María Teresa, sus padres y todos sus antepasados, ordenados por generación. Toca un nombre para ver su ficha.</p>
+    <p class="lede" style="font-size:18px">Los descendientes de Manuel Salvador y María Teresa, ellos dos y todos sus antepasados, ordenados por generación o por apellido. Toca un nombre para ver su ficha.</p>
     <div class="toolbar"><input id="pq" type="search" placeholder="Filtrar por nombre o apellido…" aria-label="Filtrar personas">
       <button class="fchip on" data-f="all">Todas</button>
       <button class="fchip" data-f="M">Lado de Manuel Salvador</button><button class="fchip" data-f="T">Lado de María Teresa</button><button class="fchip" data-f="B">De ambos</button>
       ${LINES.map((n, i) => `<button class="fchip" data-f="${i}"><i class="dot" style="background:${LCOL[i]}"></i>${esc(n)}</button>`).join('')}
-      <button class="fchip" data-sort="az">A–Z</button></div>
+      <button class="fchip" data-sort="az" title="Ordena la lista por orden alfabético de apellidos">A–Z por apellido</button></div>
     <p class="count" id="pcount"></p><div class="plist" id="plist"></div></div>`;
   let f = 'all', az = false;
   const draw = () => {
@@ -475,16 +522,22 @@ function renderPersonas() {
     else if (f === 'T') list = list.filter(p => p.genT != null || p.id === TERESA);
     else if (f === 'B') list = list.filter(p => p.both);
     else if (f !== 'all') list = list.filter(p => p.line === +f);
-    const key = p => (p.id === ROOT ? -1 : p.child ? -0.5 : p.sibling ? 1.2 : p.gen ?? 99);
+    const key = p => (p.desc ? p.gen - 1 : p.id === ROOT ? -1 : p.child ? -0.5 : p.sibling ? 1.2 : p.gen ?? 99);
     let html = '';
     if (az) {
-      list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-      html = list.map(row).join('');
-    } else {
-      list.sort((a, b) => key(a) - key(b) || a.name.localeCompare(b.name, 'es'));
+      list.forEach(p => { p._s ??= splitName(p); });
+      list.sort(bySurname);
       let last = null;
       for (const p of list) {
-        const g = p.gen === 0 ? 'Los hijos' : p.gen === 1 ? 'Manuel Salvador, María Teresa y los hermanos de Manuel Salvador'
+        const g = p._s.key ? p._s.key[0].toUpperCase() : 'Sin apellido';
+        if (g !== last) { html += `<h5>${esc(g)}</h5>`; last = g; }
+        html += row(p, [p._s.sur, p._s.given].filter(Boolean).join(', '));
+      }
+    } else {
+      list.sort((a, b) => key(a) - key(b) || byName(a, b));
+      let last = null;
+      for (const p of list) {
+        const g = p.desc ? descTitle(p.gen) : p.gen === 0 ? 'Los hijos' : p.gen === 1 ? 'Manuel Salvador, María Teresa y los hermanos de Manuel Salvador'
           : p.gen == null ? 'Otras personas de los cuadros' : `Generación ${p.gen} · ${genTitle(p.gen)} de los hijos`;
         if (g !== last) { html += `<h5>${esc(g)}</h5>`; last = g; }
         html += row(p);
@@ -493,7 +546,7 @@ function renderPersonas() {
     $('#plist').innerHTML = html || '<p style="padding:14px">Sin resultados.</p>';
     $('#pcount').textContent = `${list.length} personas`;
   };
-  const row = p => `<button class="row" data-id="${p.id}"><i class="dot" style="background:${color(p)}"></i><span class="r-text"><span class="r-name">${esc(p.name)}</span><span class="r-meta" style="margin:0;text-align:left;max-width:none">${esc(rel(p))}</span></span><span class="r-meta">${esc(meta(p))}</span></button>`;
+  const row = (p, name = p.name) => `<button class="row" data-id="${p.id}"><i class="dot" style="background:${color(p)}"></i><span class="r-text"><span class="r-name">${esc(name)}</span><span class="r-meta" style="margin:0;text-align:left;max-width:none">${esc(rel(p))}</span></span><span class="r-meta">${esc(meta(p))}</span></button>`;
   $('#pq').addEventListener('input', draw);
   $$('.fchip[data-f]', el).forEach(b => b.onclick = () => { f = b.dataset.f; $$('.fchip[data-f]', el).forEach(x => x.classList.toggle('on', x === b)); draw(); });
   $('.fchip[data-sort]', el).onclick = e => { az = !az; e.currentTarget.classList.toggle('on', az); draw(); };
